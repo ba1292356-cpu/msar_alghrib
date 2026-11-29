@@ -1,9 +1,9 @@
 {
-    "versionName":  "1.0.19",
-    "buildNumber":  20,
-    "apkUrl":  "https://github.com/ba1292356-cpu/msar_alghrib/releases/download/v1.0.19/app-release.apk",
-    "sizeBytes":  53165460,
-    "sha256":  "551ab85d8d0415b50f48ddc318c48745621d2c408172f9ed98f7e8c95e8db339",
+    "versionName":  "1.0.20",
+    "buildNumber":  21,
+    "apkUrl":  "https://github.com/ba1292356-cpu/msar_alghrib/releases/download/v1.0.20/app-release.apk",
+    "sizeBytes":  60833172,
+    "sha256":  "41af7fb1f1749a653c21115f4573f73f663d11407423177e4bd29e1bfc15ca4a",
     "notes":  [
                   "إصلاحات"
               ]
