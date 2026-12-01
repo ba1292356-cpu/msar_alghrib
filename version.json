@@ -1,9 +1,9 @@
 {
-    "versionName":  "1.0.22",
-    "buildNumber":  23,
-    "apkUrl":  "https://github.com/ba1292356-cpu/msar_alghrib/releases/download/v1.0.22/app-release.apk",
-    "sizeBytes":  60767636,
-    "sha256":  "7e544e1d8415f8cdfaab1dd28d6aa107b82d627ad7c99a8b05afcf5704f8b604",
+    "versionName":  "1.0.23",
+    "buildNumber":  24,
+    "apkUrl":  "https://github.com/ba1292356-cpu/msar_alghrib/releases/download/v1.0.23/app-release.apk",
+    "sizeBytes":  60767632,
+    "sha256":  "b6da7999b8328342782f82294efe117e76a0d4c1ebf28a2eba2b6171ab0f6099",
     "notes":  [
                   "إصلاحات التنقلات بين الصفحات والقوالب"
               ]
