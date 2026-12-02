@@ -1,10 +1,10 @@
 {
-    "versionName":  "1.0.25",
-    "buildNumber":  26,
-    "apkUrl":  "https://github.com/ba1292356-cpu/msar_alghrib/releases/download/v1.0.25/app-release.apk",
+    "versionName":  "1.0.26",
+    "buildNumber":  27,
+    "apkUrl":  "https://github.com/ba1292356-cpu/msar_alghrib/releases/download/v1.0.26/app-release.apk",
     "sizeBytes":  60767636,
-    "sha256":  "3c46f453dbe232c3c698df45b81dbd4e0a5522b20f75fea4719ef9b26594f0b4",
+    "sha256":  "be4d7121653df97ba86d5f41f1df9ceae5e283c2060db338fd9ad88a19179da7",
     "notes":  [
-                  "إصلاحات عامة"
+                  "إصلاح زر الاعدادات"
               ]
 }
