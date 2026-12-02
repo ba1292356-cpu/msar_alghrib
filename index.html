@@ -447,7 +447,8 @@
       </div>
       <div id="commentsList" class="flex-1 space-y-3 overflow-y-auto px-4 py-4"></div>
       <div class="border-t border-white/10 p-3">
-        <div class="flex items-end gap-2 rounded-2xl border border-white/10 bg-black/30 p-2 transition focus-within:border-amber-300/50">
+        <p id="cmtLimitNote" class="hidden px-2 pb-2 text-center text-xs leading-6 text-amber-200">لكل زائر تعليق واحد فقط، وقد كتبتَ تعليقك.</p>
+        <div id="cmtComposer" class="flex items-end gap-2 rounded-2xl border border-white/10 bg-black/30 p-2 transition focus-within:border-amber-300/50">
           <textarea id="commentInput" rows="1" maxlength="500" placeholder="صف تجربتك (اختياري)" class="max-h-28 min-h-[44px] flex-1 resize-none bg-transparent px-3 py-2.5 text-sm leading-6 text-slate-100 placeholder-slate-500 outline-none"></textarea>
           <button id="commentSend" type="button" onclick="sendComment()" aria-label="إرسال" class="gold-button grid h-11 w-11 shrink-0 place-items-center rounded-xl">
             <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" style="transform:scaleX(-1)"><path d="M3.4 20.4 21 12 3.4 3.6 3.3 10.1l12.6 1.9-12.6 1.9z"/></svg>
@@ -1999,7 +2000,7 @@ window.MasarQR=__r('index');
     const WAVE_A = 'M0 1.2Q3-.8 6 1.2T12 1.2T18 1.2T24 1.2T30 1.2T36 1.2T42 1.2T48 1.2V30H0Z';
     const WAVE_B = 'M0 1.6Q3-.4 6 1.6T12 1.6T18 1.6T24 1.6T30 1.6T36 1.6T42 1.6T48 1.6V30H0Z';
     const RATE_LABELS = ['', 'سيئ', 'مقبول', 'جيد', 'جيد جداً', 'ممتاز'];
-    const M = { ready: false, uid: null, db: null, fs: null, myRating: 0, stats: null, unsub: null, lastSend: 0, picked: 0, saving: false };
+    const M = { ready: false, uid: null, db: null, fs: null, myRating: 0, myComment: false, stats: null, unsub: null, lastSend: 0, picked: 0, saving: false };
 
     function makeStar(sizeClass) {
       const w = document.createElement('div');
@@ -2080,6 +2081,24 @@ window.MasarQR=__r('index');
       } catch (e) { console.warn('Firebase init failed', e); return false; }
     }
 
+    /* يعكس سياسة «تعليق واحد لكل زائر» على واجهة التعليق والتقييم. */
+    function applyCommentPolicy() {
+      const has = !!M.myComment;
+      const inp = document.getElementById('commentInput');
+      const send = document.getElementById('commentSend');
+      const rateText = document.getElementById('rateText');
+      const note = document.getElementById('cmtLimitNote');
+      if (inp) inp.disabled = has;
+      if (send) send.disabled = has;
+      if (note) note.classList.toggle('hidden', !has);
+      document.getElementById('cmtComposer').classList.toggle('opacity-50', has);
+      if (rateText) {
+        rateText.disabled = has;
+        rateText.placeholder = has ? 'لديك تعليق سابق (تعليق واحد لكل زائر)' : 'صف تجربتك (اختياري)';
+        if (has) rateText.value = '';
+      }
+    }
+
     function renderStats() {
       const avgStars = document.getElementById('avgStars');
       const num = document.getElementById('avgNum');
@@ -2103,6 +2122,9 @@ window.MasarQR=__r('index');
       const { db, fs, uid } = M;
       try { const s = await fs.getDoc(fs.doc(db, 'stats', 'summary')); M.stats = s.exists() ? s.data() : { count: 0, sum: 0 }; } catch (_) { M.stats = null; }
       try { const r = await fs.getDoc(fs.doc(db, 'ratings', uid)); M.myRating = r.exists() ? r.data().stars : 0; } catch (_) {}
+      // سياسة الموقع: تعليق واحد لكل زائر (معرّف الوثيقة = uid الزائر).
+      try { M.myComment = (await fs.getDoc(fs.doc(db, 'comments', uid))).exists(); } catch (_) {}
+      applyCommentPolicy();
       renderStats();
       refreshCommentMeta();
     }
@@ -2144,6 +2166,7 @@ window.MasarQR=__r('index');
     }
     function openRateModal() {
       document.getElementById('rateText').value = '';
+      applyCommentPolicy();
       M.picked = 0;
       pickStar(0, false);
       document.getElementById('rateSave').textContent = M.myRating ? 'تحديث التقييم' : 'حفظ';
@@ -2154,27 +2177,43 @@ window.MasarQR=__r('index');
       if (M.saving || M.picked < 1) return;
       if (!M.ready) { showToast('خدمة التقييم لم تُفعّل بعد. حاول لاحقاً.'); return; }
       const stars = M.picked;
-      const text = document.getElementById('rateText').value.trim();
+      const text = M.myComment ? '' : document.getElementById('rateText').value.trim();
+      if (text && [...text].length > 500) { showToast('التعليق أطول من 500 حرف. اختصره ثم احفظ.'); return; }
       const btn = document.getElementById('rateSave');
       M.saving = true; btn.disabled = true; btn.textContent = 'جارٍ الحفظ…';
       try {
         const { db, fs, uid } = M;
-        const rRef = fs.doc(db, 'ratings', uid), sRef = fs.doc(db, 'stats', 'summary');
-        await fs.runTransaction(db, async tx => {
-          const r = await tx.get(rRef), s = await tx.get(sRef);
-          const oldStars = r.exists() ? r.data().stars : 0;
-          const cnt = s.exists() ? s.data().count : 0, sum = s.exists() ? s.data().sum : 0;
-          tx.set(rRef, { stars: stars, updatedAt: fs.serverTimestamp() });
-          tx.set(sRef, { count: cnt + (r.exists() ? 0 : 1), sum: sum + stars - oldStars });
-        });
-        if (text) await fs.addDoc(fs.collection(db, 'comments'), { text: text, stars: stars, uid: uid, createdAt: fs.serverTimestamp() });
-        M.myRating = stars;
+        // 1) التقييم وملخصه بمعاملة واحدة (القواعد تشترط تطابقهما).
+        try {
+          const rRef = fs.doc(db, 'ratings', uid), sRef = fs.doc(db, 'stats', 'summary');
+          await fs.runTransaction(db, async tx => {
+            const r = await tx.get(rRef), s = await tx.get(sRef);
+            const oldStars = r.exists() ? r.data().stars : 0;
+            const cnt = s.exists() ? s.data().count : 0, sum = s.exists() ? s.data().sum : 0;
+            tx.set(rRef, { stars: stars, updatedAt: fs.serverTimestamp() });
+            tx.set(sRef, { count: cnt + (r.exists() ? 0 : 1), sum: sum + stars - oldStars });
+          });
+          M.myRating = stars;
+        } catch (e) {
+          console.warn(e);
+          showToast('تعذّر حفظ التقييم. جرّب مرة ثانية.');
+          return;
+        }
+        // 2) التعليق منفصل: نجاح التقييم لا يعني نجاح التعليق، ونخبر المستخدم بدقة.
+        let msg = 'شكراً لك، تم حفظ تقييمك.';
+        if (text) {
+          try {
+            await fs.setDoc(fs.doc(db, 'comments', uid), { text: text, stars: stars, uid: uid, createdAt: fs.serverTimestamp() });
+            M.myComment = true;
+            msg = 'شكراً لك، تم حفظ تقييمك وتعليقك.';
+          } catch (e) {
+            console.warn(e);
+            msg = 'تم حفظ تقييمك، لكن تعذّر حفظ تعليقك. يمكنك كتابته من نافذة التعليقات.';
+          }
+        }
         closeModal('rateModal');
-        showToast('شكراً لك، تم حفظ تقييمك.');
+        showToast(msg);
         loadCloudData();
-      } catch (e) {
-        console.warn(e);
-        showToast('تعذّر حفظ التقييم. جرّب مرة ثانية.');
       } finally {
         M.saving = false; btn.textContent = M.myRating ? 'تحديث التقييم' : 'حفظ'; btn.disabled = M.picked < 1;
       }
@@ -2202,6 +2241,7 @@ window.MasarQR=__r('index');
       list.innerHTML = '';
       document.getElementById('cmtSubtitle').textContent = docs.length ? fmt(docs.length) + (docs.length >= 50 ? '+ تعليق (الأحدث)' : ' تعليق') : '';
       if (!docs.length) { cmtMessage('لا توجد تعليقات بعد. كن أول من يكتب تجربته.'); return; }
+      if (docs.some(d => d.id === M.uid)) { M.myComment = true; applyCommentPolicy(); }
       docs.forEach(d => {
         const c = d.data(), mine = c.uid === M.uid;
         const card = document.createElement('div'); card.className = 'cmt' + (mine ? ' mine' : '');
@@ -2210,9 +2250,10 @@ window.MasarQR=__r('index');
         who.textContent = mine ? 'تعليقك' : 'مستخدم مسار الغريب';
         const when = document.createElement('div'); when.className = 'text-[11px] text-slate-500'; when.textContent = timeAgo(c.createdAt);
         top.appendChild(who); top.appendChild(when); card.appendChild(top);
-        if (c.stars > 0) {
+        const nStars = Math.max(0, Math.min(5, Number.isInteger(c.stars) ? c.stars : 0));
+        if (nStars > 0) {
           const st = document.createElement('div'); st.dir = 'ltr'; st.className = 'mt-1 text-sm tracking-widest text-right';
-          st.innerHTML = '<span style="color:#e5b842">' + '★'.repeat(c.stars) + '</span><span style="color:rgba(255,255,255,.18)">' + '★'.repeat(5 - c.stars) + '</span>';
+          st.innerHTML = '<span style="color:#e5b842">' + '★'.repeat(nStars) + '</span><span style="color:rgba(255,255,255,.18)">' + '★'.repeat(5 - nStars) + '</span>';
           card.appendChild(st);
         }
         const t = document.createElement('p'); t.className = 'mt-2 whitespace-pre-wrap break-words text-sm leading-7 text-slate-300'; t.textContent = c.text;
@@ -2233,17 +2274,32 @@ window.MasarQR=__r('index');
       const text = inp.value.trim();
       if (!text) return;
       if (!M.ready) { showToast('خدمة التعليقات لم تُفعّل بعد.'); return; }
+      if (M.myComment) { applyCommentPolicy(); showToast('لكل زائر تعليق واحد فقط، وقد كتبتَ تعليقك.'); return; }
+      if ([...text].length > 500) { showToast('التعليق أطول من 500 حرف. اختصره ثم أرسل.'); return; }
       if (Date.now() - M.lastSend < 20000) { showToast('انتظر قليلاً قبل إرسال تعليق آخر.'); return; }
       const btn = document.getElementById('commentSend'); btn.disabled = true;
       try {
         const { db, fs, uid } = M;
-        await fs.addDoc(fs.collection(db, 'comments'), { text: text, stars: M.myRating || 0, uid: uid, createdAt: fs.serverTimestamp() });
+        const ref = fs.doc(db, 'comments', uid);
+        // معرّف الوثيقة = uid الزائر (تطلبه القواعد). نتحقق من وجود تعليق سابق أولاً.
+        if ((await fs.getDoc(ref)).exists()) {
+          M.myComment = true; applyCommentPolicy();
+          showToast('لكل زائر تعليق واحد فقط، وقد كتبتَ تعليقك.');
+          return;
+        }
+        await fs.setDoc(ref, { text: text, stars: M.myRating || 0, uid: uid, createdAt: fs.serverTimestamp() });
         M.lastSend = Date.now();
+        M.myComment = true;
         inp.value = ''; inp.style.height = 'auto';
         document.getElementById('commentsList').scrollTop = 0;
         refreshCommentMeta();
-      } catch (e) { console.warn(e); showToast('تعذّر إرسال التعليق. جرّب مرة ثانية.'); }
-      finally { btn.disabled = false; }
+      } catch (e) {
+        console.warn(e);
+        showToast('تعذّر إرسال التعليق. جرّب مرة ثانية.');
+      } finally {
+        applyCommentPolicy();
+        if (!M.myComment) btn.disabled = false;
+      }
     }
     document.getElementById('commentInput').addEventListener('input', function () {
       this.style.height = 'auto'; this.style.height = Math.min(this.scrollHeight, 112) + 'px';
