@@ -1,10 +1,10 @@
 {
-    "versionName":  "1.0.28",
-    "buildNumber":  29,
-    "apkUrl":  "https://github.com/ba1292356-cpu/msar_alghrib/releases/download/v1.0.28/app-release.apk",
-    "sizeBytes":  60833132,
-    "sha256":  "ec661e88ce6ab6739af797bf7dd633145217cbfabc0e34e42b5c724cdd444cc3",
+    "versionName":  "1.0.29",
+    "buildNumber":  30,
+    "apkUrl":  "https://github.com/ba1292356-cpu/msar_alghrib/releases/download/v1.0.29/app-release.apk",
+    "sizeBytes":  60833376,
+    "sha256":  "d3ebe2f9f25ce98fe2a76ecceadb1b7c026221c80a15345f76d2504c4fb4074b",
     "notes":  [
-                  "إضافات في النمط الابيض النقي وإصلاح بعض اخطاء في الفضفضه"
+                  "إصلاحات في جميع انحاء التطبيق"
               ]
 }
