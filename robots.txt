@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://ba1292356-cpu.github.io/msar_alghrib/sitemap.xml
