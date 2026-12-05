@@ -1,10 +1,10 @@
 {
-    "versionName":  "1.0.30",
-    "buildNumber":  31,
-    "apkUrl":  "https://github.com/ba1292356-cpu/msar_alghrib/releases/download/v1.0.30/app-release.apk",
-    "sizeBytes":  60964448,
-    "sha256":  "fd8e2827c85e4aac4070e777da8561748345c4fab05744292a20bd632bbcae35",
+    "versionName":  "1.0.31",
+    "buildNumber":  32,
+    "apkUrl":  "https://github.com/ba1292356-cpu/msar_alghrib/releases/download/v1.0.31/app-release.apk",
+    "sizeBytes":  62786317,
+    "sha256":  "73eca1dd6faa4db47e76b3e294c2c9e303e315b4cc4194c1023447118fd86fec",
     "notes":  [
-                  "أضفنا تحسينات للعرض على مختلف أحجام الشاشات مع ضبط صفحات المصحف والمشغل ومعارض الصور والفيديو وتحسين الوصول للأزرار والنصوص."
+                  "إصلاحات"
               ]
 }
