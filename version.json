@@ -1,10 +1,10 @@
 {
-    "versionName":  "1.0.32",
-    "buildNumber":  33,
-    "apkUrl":  "https://github.com/ba1292356-cpu/msar_alghrib/releases/download/v1.0.32/app-release.apk",
-    "sizeBytes":  68180279,
-    "sha256":  "ff57833eeb377c8fc7aa39ed9a1973f0b6c1e34fdad2fd8cd6b30444bb4663b3",
+    "versionName":  "1.0.33",
+    "buildNumber":  34,
+    "apkUrl":  "https://github.com/ba1292356-cpu/msar_alghrib/releases/download/v1.0.33/app-release.apk",
+    "sizeBytes":  61960755,
+    "sha256":  "ddd12ae0c43ba735c52fe6a09e535ecf90f9486c61901544b283b07f17497320",
     "notes":  [
-                  "تحسينات جباره على صفحة هدوء الرئيسية"
+                  "إصلاح صفحة هدوء"
               ]
 }
