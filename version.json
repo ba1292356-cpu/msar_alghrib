@@ -1,10 +1,10 @@
 {
-    "versionName":  "1.0.36",
-    "buildNumber":  37,
-    "apkUrl":  "https://github.com/ba1292356-cpu/msar_alghrib/releases/download/v1.0.36/app-release.apk",
-    "sizeBytes":  75095066,
-    "sha256":  "8ebb848f517ed5f065f4fc6e75ffd6d42d5b67acc2ebf944d15702031909d6c2",
+    "versionName":  "1.0.37",
+    "buildNumber":  38,
+    "apkUrl":  "https://github.com/ba1292356-cpu/msar_alghrib/releases/download/v1.0.37/app-release.apk",
+    "sizeBytes":  75291734,
+    "sha256":  "0a86dcb7ec0a3a7a999cdccc09299316fb77f10c5660ba0e46c93f022cbbebdb",
     "notes":  [
-                  "إصلاحاتفي الدردشه وصفحة هدوء"
+                  "إصلاحات في صفحة مراسلة المطور وميزة جديده في صفحة الرفقة"
               ]
 }
