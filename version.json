@@ -1,9 +1,9 @@
 {
-    "versionName":  "1.0.40",
-    "buildNumber":  41,
-    "apkUrl":  "https://github.com/ba1292356-cpu/msar_alghrib/releases/download/v1.0.40/app-release.apk",
-    "sizeBytes":  75357522,
-    "sha256":  "3dacc58ac5ae4275efeea5b3b848c78a8ec2bf42bcb208d69913c13ba504594d",
+    "versionName":  "1.0.41",
+    "buildNumber":  42,
+    "apkUrl":  "https://github.com/ba1292356-cpu/msar_alghrib/releases/download/v1.0.41/app-release.apk",
+    "sizeBytes":  75357682,
+    "sha256":  "812e82943af91253f09632df77dcd9b3966570e2ca9700d802a7302a60f44eb7",
     "notes":  [
                   "إصلاحات وتحسينات"
               ]
